@@ -22,6 +22,10 @@ service cloud.firestore {
     match /billingCustomers/{customerId} { allow read, write: if false; }
     match /billingEvents/{eventId}      { allow read, write: if false; }
 
+    // Rastro de cada chamada da API do Muse (api/muse). Só o servidor grava;
+    // ninguém lê pelo app — nem o próprio usuário, porque é log de operação.
+    match /museAudit/{entryId}          { allow read, write: if false; }
+
     /**
      * Assinatura em dia.
      *
