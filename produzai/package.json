@@ -15,7 +15,9 @@
     "billing:free-access": "node scripts/free-access.mjs",
     "billing:free-access:dry": "node scripts/free-access.mjs --dry-run",
     "storage:cors": "gcloud storage buckets update gs://produzai-ab8ad.firebasestorage.app --cors-file=cors.json",
-    "storage:cors:show": "gcloud storage buckets describe gs://produzai-ab8ad.firebasestorage.app --format=\"value(cors_config)\""
+    "storage:cors:show": "gcloud storage buckets describe gs://produzai-ab8ad.firebasestorage.app --format=\"value(cors_config)\"",
+    "firestore:ttl": "gcloud firestore fields ttls update expiresAt --collection-group=museAudit --enable-ttl --project=produzai-ab8ad --async && gcloud firestore fields ttls update expiresAt --collection-group=rateLimits --enable-ttl --project=produzai-ab8ad --async",
+    "firestore:ttl:show": "gcloud firestore fields ttls list --project=produzai-ab8ad"
   },
   "dependencies": {
     "@vercel/analytics": "^2.0.1",

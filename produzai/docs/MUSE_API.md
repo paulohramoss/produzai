@@ -32,8 +32,15 @@ openssl rand -hex 32
 Sem `MUSE_API_KEY` (ou com chave curta demais) a API **nega tudo** com 503.
 Ela nunca abre por falta de configuração.
 
-**TTL recomendado:** no console do Firestore, crie uma política de TTL no campo
-`expiresAt` da coleção `museAudit` (os registros carregam 180 dias).
+**TTL (obrigatório):** os registros de `museAudit` carregam `expiresAt` (180
+dias), e a Política de Privacidade promete que eles são apagados nesse prazo.
+A política de TTL é criada uma vez, com o `gcloud` logado no projeto:
+
+```bash
+npm run firestore:ttl
+```
+
+O comando cria também o TTL de `rateLimits`. Para conferir: `npm run firestore:ttl:show`.
 
 ---
 

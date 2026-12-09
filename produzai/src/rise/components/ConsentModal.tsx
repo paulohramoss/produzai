@@ -6,9 +6,10 @@ import { useState } from 'react';
 import { T, C, safeInset } from '../data';
 import { useDialog } from '../useDialog';
 import { useAuthStore } from '../../store/useAuthStore';
+import { POLICY_VERSION, POLICY_UPDATED_LABEL } from '../../lib/policy';
 
 export function ConsentModal() {
-  const { acceptConsent, logout } = useAuthStore();
+  const { acceptConsent, logout, consentOutdated } = useAuthStore();
   const [saving, setSaving] = useState(false);
   const [policyOpen, setPolicyOpen] = useState(false);
 
@@ -75,7 +76,7 @@ export function ConsentModal() {
               marginBottom: 8,
             }}
           >
-            Antes de continuar
+            {consentOutdated ? 'Atualizamos nossa Política de Privacidade' : 'Antes de continuar'}
           </div>
           <div
             style={{
@@ -85,9 +86,20 @@ export function ConsentModal() {
               marginBottom: 20,
             }}
           >
-            O The Rise Plan armazena dados pessoais sensíveis de saúde — peso,
-            treinos, dieta, humor e fotos de progresso. A LGPD exige que você
-            saiba isso e dê seu consentimento explícito antes de usar o serviço.
+            {consentOutdated ? (
+              <>
+                Agora o <strong style={{ color: C.text }}>Muse</strong>, nosso sistema
+                interno de análise, lê e atualiza os seus dados para gerar análises,
+                recomendações e planos. Como são dados de saúde, a LGPD exige o seu
+                consentimento para essa mudança antes de você continuar.
+              </>
+            ) : (
+              <>
+                O The Rise Plan armazena dados pessoais sensíveis de saúde — peso,
+                treinos, dieta, humor e fotos de progresso. A LGPD exige que você
+                saiba isso e dê seu consentimento explícito antes de usar o serviço.
+              </>
+            )}
           </div>
 
           {/* Summary cards */}
@@ -101,6 +113,11 @@ export function ConsentModal() {
               icon: '🎯',
               title: 'Por quê',
               text: 'Exclusivamente para prestar o serviço de coaching personalizado. Não vendemos seus dados.',
+            },
+            {
+              icon: '🧠',
+              title: 'Muse (sistema interno)',
+              text: 'Lê e atualiza seus dados para gerar análises, recomendações e planos. Operado pelo próprio The Rise Plan; todo acesso fica registrado.',
             },
             {
               icon: '🔒',
@@ -316,7 +333,7 @@ export function PrivacyPolicyText() {
   return (
     <div>
       <div style={{ fontSize: T.text.sm, color: C.muted, marginBottom: 16 }}>
-        Última atualização: junho de 2026 · Versão 1.0
+        Última atualização: {POLICY_UPDATED_LABEL} · Versão {POLICY_VERSION}
       </div>
 
       <p style={p}>
@@ -371,6 +388,11 @@ export function PrivacyPolicyText() {
         forma livre, específica, informada e inequívoca no momento do cadastro.
       </p>
       <p style={p}>
+        Dentro dessa finalidade, seus dados também são processados pelo{' '}
+        <strong style={{ color: C.text }}>Muse</strong>, sistema interno de análise
+        operado pelo próprio The Rise Plan (ver seção 3).
+      </p>
+      <p style={p}>
         Não tratamos seus dados para publicidade, perfilamento externo ou tomada
         de decisão automatizada com efeitos jurídicos.
       </p>
@@ -397,6 +419,23 @@ export function PrivacyPolicyText() {
         dados.
       </p>
       <p style={p}>
+        <strong style={{ color: C.text }}>Muse — sistema interno.</strong> O
+        Muse é operado pelo próprio The Rise Plan (não é um terceiro) e acessa,
+        por uma interface restrita e autenticada, os dados descritos na seção 1
+        de todos os usuários: cadastro (nome, e-mail, datas de criação e de
+        último acesso), perfil (peso, altura, data de nascimento, sexo, nível de
+        atividade, metas), situação da assinatura, treinos, dieta, pesagens,
+        hábitos e prontidão (sono, dor, disposição, frequência cardíaca), humor
+        e diário, ciclo menstrual (se ativado), conversas com o Coach e demais
+        registros do app. Ele usa esses dados para gerar análises,
+        recomendações e planos e pode{' '}
+        <strong style={{ color: C.text }}>gravar no seu perfil</strong> — por
+        exemplo, atualizar o plano da semana, a dieta ou os hábitos. Ele não
+        altera seu consentimento, a origem do seu cadastro, seus amigos, seu
+        clube nem o link do treinador. Cada acesso do Muse é registrado (data,
+        tipo de operação e usuário consultado) para auditoria.
+      </p>
+      <p style={p}>
         Se você gerar um{' '}
         <strong style={{ color: C.text }}>link para o treinador</strong> no
         Perfil, um resumo dos seus últimos 14 dias (treinos, observações e dor,
@@ -412,6 +451,11 @@ export function PrivacyPolicyText() {
         exclusão da conta, todos os dados são eliminados permanentemente dos
         servidores. Backups do Firebase podem reter cópias por até 30 dias
         adicionais.
+      </p>
+      <p style={p}>
+        Os registros de acesso do Muse são guardados por até 180 dias e então
+        apagados automaticamente. Eles indicam qual conta foi consultada, não o
+        conteúdo dos seus dados.
       </p>
 
       <h2 style={h2}>5. Seus direitos (art. 18 da LGPD)</h2>
@@ -434,7 +478,8 @@ export function PrivacyPolicyText() {
         </li>
         <li>
           <strong style={{ color: C.text }}>Revogação do consentimento:</strong>{' '}
-          exclua sua conta a qualquer momento, sem prejuízo
+          exclua sua conta a qualquer momento, sem prejuízo — isso também
+          encerra o acesso do Muse aos seus dados
         </li>
         <li>
           <strong style={{ color: C.text }}>Reclamação:</strong> você pode

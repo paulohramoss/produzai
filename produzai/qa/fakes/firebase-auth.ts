@@ -32,7 +32,7 @@ function persist() {
 
 function notify() {
   persist()
-  for (const cb of listeners) cb(current)
+  for (const cb of listeners) cb(withToken(current))
 }
 
 /** Mesmo algoritmo do helper `uidFor` em qa/lib/app.mjs — mantenha os dois em sincronia. */
@@ -52,8 +52,20 @@ function makeUser(email: string, displayName: string | null = null): User {
   }
 }
 
+/**
+ * `getIdToken` como no SDK real: o app manda o token para as rotas `/api/*`
+ * (assinatura, desafio). Não-enumerável para não ir parar no localStorage, e
+ * pendurado no próprio objeto para não trocar a identidade do usuário.
+ */
+function withToken(u: User | null): User | null {
+  if (u && !('getIdToken' in u)) {
+    Object.defineProperty(u, 'getIdToken', { value: async () => `qa-token-${u.uid}`, enumerable: false })
+  }
+  return u
+}
+
 export const auth = {
-  get currentUser() { return current },
+  get currentUser() { return withToken(current) },
 }
 
 export function getAuth() { return auth }
@@ -61,7 +73,7 @@ export function getAuth() { return auth }
 export function onAuthStateChanged(_auth: unknown, cb: (u: User | null) => void) {
   listeners.add(cb)
   // O SDK real também entrega o estado inicial de forma assíncrona.
-  setTimeout(() => cb(current), 0)
+  setTimeout(() => cb(withToken(current)), 0)
   return () => listeners.delete(cb)
 }
 

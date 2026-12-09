@@ -36,6 +36,7 @@ import { usePlanStore } from './usePlanStore'
 import { useCycleStore } from './useCycleStore'
 import { useBillingStore } from './useBillingStore'
 import { purgeBilling } from '../lib/billing'
+import { consentIsCurrent } from '../lib/policy'
 
 export interface BodyProfile {
   weightKg:      number | null
@@ -58,6 +59,8 @@ interface AuthState {
   initialized:       boolean
   onboardingDone:    boolean
   consentAccepted:   boolean
+  /** Já havia consentimento, mas de uma versão anterior da política — a tela vira "atualizamos". */
+  consentOutdated:   boolean
   /** Dados corporais — cada campo é null enquanto o usuário não informa. */
   body:              BodyProfile
   /** Histórico de pesagens, em ordem crescente de data. */
@@ -253,6 +256,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   initialized:     false,
   onboardingDone:  false,
   consentAccepted: false,
+  consentOutdated: false,
   body:            EMPTY_BODY,
   weightLog:       [],
 
@@ -343,7 +347,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
   acceptConsent: async () => {
     await saveProfile({ consentAt: Date.now() })
-    set({ consentAccepted: true })
+    set({ consentAccepted: true, consentOutdated: false })
   },
 
   updateProfileData: async (patch) => {
@@ -450,7 +454,9 @@ export const useAuthStore = create<AuthState>((set, get) => ({
           onboardingDone:  profile?.onboardingDone ?? false,
           // O cadastro já grava o consentimento, mas a escrita é assíncrona e
           // pode não estar visível nesta leitura — não peça consentimento de novo.
-          consentAccepted: !!(profile?.consentAt) || get().consentAccepted,
+          // Consentimento de uma versão anterior da política não vale: ver lib/policy.
+          consentAccepted: consentIsCurrent(profile?.consentAt) || get().consentAccepted,
+          consentOutdated: !!profile?.consentAt && !consentIsCurrent(profile.consentAt),
           body: {
             weightKg:      profile?.weightKg ?? null,
             heightCm:      profile?.heightCm ?? null,
@@ -465,7 +471,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         clearSessionState()
         set({
           user: null, loading: false, initialized: true,
-          onboardingDone: false, consentAccepted: false,
+          onboardingDone: false, consentAccepted: false, consentOutdated: false,
           body: EMPTY_BODY, weightLog: [],
         })
       }

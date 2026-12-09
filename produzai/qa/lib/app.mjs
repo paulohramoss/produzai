@@ -41,7 +41,10 @@ export function seededUser({ email = 'atleta@qa.dev', name = 'Atleta QA', profil
     db: {
       [`users/${uid}/data/profile`]: {
         onboardingDone: true,
-        consentAt: 1_700_000_000_000,
+        // Consentimento recente: um timestamp antigo cairia antes da versão
+        // vigente da política (src/lib/policy.ts) e prenderia todo cenário na
+        // tela de "atualizamos a política". Quem testa essa tela passa o seu.
+        consentAt: Date.now(),
         createdAt: 1_700_000_000_000,
         ...profile,
       },
@@ -109,8 +112,19 @@ export class AppSession {
  * Abre uma sessão isolada do app. `user: null` cai na tela de login (para
  * cenários de cadastro); com usuário, entra direto logado.
  */
-export async function openSession(browser, { baseUrl, scenarioSlug, user = seededUser(), viewport } = {}) {
+/**
+ * Resposta de `/api/billing/subscription` — o QA não sobe as funções da Vercel.
+ * Sem isto todo cenário cai no paywall, porque a cobrança falha FECHADA
+ * (src/lib/billing.ts). Para testar o próprio paywall, passe `billing`.
+ */
+export const BILLING_ACTIVE = {
+  active: true, reason: 'free-access', status: 'free', activeUntil: null,
+  hasSubscription: false, freeAccess: true, canceledAt: null, priceBRL: 20,
+}
+
+export async function openSession(browser, { baseUrl, scenarioSlug, user = seededUser(), viewport, billing = BILLING_ACTIVE } = {}) {
   const ctx = await browser.newContext({ viewport: viewport ?? { width: 1400, height: 1000 } })
+  await ctx.route('**/api/billing/subscription', route => route.fulfill({ json: billing }))
 
   if (user) {
     await ctx.addInitScript(({ authKey, dbKey, traceKey, auth, db }) => {

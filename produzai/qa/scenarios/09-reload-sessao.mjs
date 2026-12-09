@@ -13,7 +13,7 @@
 import { openSession, openAnonymousSession } from '../lib/app.mjs'
 
 /** Marcas de texto exclusivas da landing pública. */
-const LANDING = /Pare de treinar|Começar hoje|é grátis/i
+const LANDING = /Seus objetivos merecem|Começar hoje|é grátis/i
 
 const RECORDER = () => {
   window.__screens = []

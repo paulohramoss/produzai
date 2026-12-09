@@ -16,7 +16,7 @@ export default {
     // Quem nunca logou cai na landing, não num formulário: a porta de entrada
     // pública é o que existe antes da conta.
     check('visitante cai na landing, não no formulário',
-      await page.getByText(/Pare de treinar/).first().isVisible())
+      await page.getByText(/Seus objetivos merecem/).first().isVisible())
     check('a landing vende benefício, não módulo',
       await page.getByText(/Sua próxima carga não precisa ser um chute/).isVisible())
     await s.shot('00-landing')
