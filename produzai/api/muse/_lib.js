@@ -100,7 +100,15 @@ const UID_RE = /^[A-Za-z0-9_-]{1,128}$/
 const DATE_RE = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/
 
 export const isUid = s => typeof s === 'string' && UID_RE.test(s)
-export const isDate = s => typeof s === 'string' && DATE_RE.test(s) && !Number.isNaN(Date.parse(s))
+/**
+ * Data de calendário real. `Date.parse` aceita '2026-02-31' (vira 3 de março),
+ * então conferimos que a data volta igual depois de passar pelo Date.
+ */
+export const isDate = s => {
+  if (typeof s !== 'string' || !DATE_RE.test(s)) return false
+  const t = Date.parse(`${s}T00:00:00Z`)
+  return !Number.isNaN(t) && new Date(t).toISOString().slice(0, 10) === s
+}
 
 /** Janela máxima de uma consulta de série — ~13 meses cobre um ano com folga. */
 export const MAX_RANGE_DAYS = 400
@@ -112,8 +120,11 @@ const DAY_MS = 86_400_000
  */
 export function parseRange(query, today = new Date().toISOString().slice(0, 10)) {
   const to = query.to ?? today
+  // `to` antes de derivar o `from` padrão: data inválida daria NaN e o
+  // toISOString estouraria — 500 no lugar do 400 que a entrada merece.
+  if (!isDate(to)) return { error: 'from/to devem ser datas YYYY-MM-DD' }
   const from = query.from ?? new Date(Date.parse(to) - 29 * DAY_MS).toISOString().slice(0, 10)
-  if (!isDate(from) || !isDate(to)) return { error: 'from/to devem ser datas YYYY-MM-DD' }
+  if (!isDate(from)) return { error: 'from/to devem ser datas YYYY-MM-DD' }
   if (from > to) return { error: 'from não pode ser depois de to' }
   if ((Date.parse(to) - Date.parse(from)) / DAY_MS + 1 > MAX_RANGE_DAYS) {
     return { error: `intervalo máximo é de ${MAX_RANGE_DAYS} dias` }

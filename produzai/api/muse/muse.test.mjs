@@ -98,6 +98,18 @@ test('intervalo padrão são os últimos 30 dias', () => {
   assert.deepEqual(parseRange({}, '2026-03-30'), { from: '2026-03-01', to: '2026-03-30' })
 })
 
+test('data impossível no calendário é recusada (Date.parse a aceitaria)', () => {
+  assert.equal(route('PUT', '/users/u1/daily/2026-02-31').status, 400)
+  assert.equal(route('GET', '/users/u1/mental/2025-02-29').status, 400)
+  assert.equal(route('GET', '/users/u1/mental/2024-02-29').name, 'getDay')
+  assert.ok(parseRange({ from: '2026-02-30', to: '2026-03-10' }).error)
+})
+
+test('to malformado sem from vira erro de validação, não exceção', () => {
+  assert.ok(parseRange({ to: 'lixo' }).error)
+  assert.ok(parseRange({ to: '2026-02-31' }).error)
+})
+
 test('intervalo invertido, malformado ou longo demais é recusado', () => {
   assert.ok(parseRange({ from: '2026-02-01', to: '2026-01-01' }).error)
   assert.ok(parseRange({ from: '01/02/2026', to: '2026-03-01' }).error)
