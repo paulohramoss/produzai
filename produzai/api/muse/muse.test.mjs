@@ -10,6 +10,7 @@ import {
   configuredKeys, checkApiKey, keyFingerprint, route, parseRange, monthsInRange,
   validateDocWrite, validateDayWrite, READABLE_DOCS, WRITABLE_DOCS,
 } from './_lib.js'
+import { toUserRecord } from '../_admin.js'
 
 const KEY = 'k'.repeat(40)
 const KEY2 = 'z'.repeat(48)
@@ -156,4 +157,18 @@ test('escrita de dia descarta null para não apagar campo no merge', () => {
   assert.deepEqual(v, { ok: true, data: { waterMl: 500 } })
   assert.equal(validateDayWrite('daily', {}).ok, false)
   assert.equal(validateDayWrite('outro', { a: 1 }).ok, false)
+})
+
+// ── Conta (REST → formato do SDK) ────────────────────────────────────────────
+
+test('conta da API REST vira o formato que o handler espera', () => {
+  const r = toUserRecord({
+    localId: 'abc', email: 'a@b.c', displayName: 'A', emailVerified: true,
+    createdAt: '1764000000000', lastLoginAt: '1765200000000',
+  })
+  assert.equal(r.uid, 'abc')
+  assert.equal(r.disabled, false)
+  assert.equal(Date.parse(r.metadata.creationTime), 1764000000000)
+  assert.equal(Date.parse(r.metadata.lastSignInTime), 1765200000000)
+  assert.equal(toUserRecord({ localId: 'x' }).metadata.lastSignInTime, undefined)
 })
