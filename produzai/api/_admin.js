@@ -1,4 +1,4 @@
-// Acesso administrativo ao Firestore para as funções serverless.
+// Acesso administrativo ao Firestore (e ao Auth) para as funções serverless.
 //
 // A credencial vem de FIREBASE_SERVICE_ACCOUNT_B64 (a mesma do cron de push).
 // Sem ela, devolvemos null: cada endpoint decide se isso é 503 ou apenas
@@ -7,26 +7,43 @@
 // O app admin é nomeado e reaproveitado — instâncias quentes da Vercel chamam
 // isto várias vezes, e `initializeApp` sem nome estoura no segundo uso.
 
-let cached = null
+let cachedApp = null
+let cachedDb = null
+let cachedAuth = null
 
-export async function getAdminDb(appName = 'default') {
-  if (cached) return cached
+async function getAdminApp(appName) {
+  if (cachedApp) return cachedApp
   if (!process.env.FIREBASE_SERVICE_ACCOUNT_B64) return null
 
   const { initializeApp, cert, getApp } = await import('firebase-admin/app')
-  const { getFirestore } = await import('firebase-admin/firestore')
 
   const serviceAccount = JSON.parse(
     Buffer.from(process.env.FIREBASE_SERVICE_ACCOUNT_B64, 'base64').toString(),
   )
 
-  let app
   try {
-    app = getApp(appName)
+    cachedApp = getApp(appName)
   } catch {
-    app = initializeApp({ credential: cert(serviceAccount) }, appName)
+    cachedApp = initializeApp({ credential: cert(serviceAccount) }, appName)
   }
+  return cachedApp
+}
 
-  cached = getFirestore(app)
-  return cached
+export async function getAdminDb(appName = 'default') {
+  if (cachedDb) return cachedDb
+  const app = await getAdminApp(appName)
+  if (!app) return null
+  const { getFirestore } = await import('firebase-admin/firestore')
+  cachedDb = getFirestore(app)
+  return cachedDb
+}
+
+/** Firebase Auth com privilégio de admin — listar e consultar contas. */
+export async function getAdminAuth(appName = 'default') {
+  if (cachedAuth) return cachedAuth
+  const app = await getAdminApp(appName)
+  if (!app) return null
+  const { getAuth } = await import('firebase-admin/auth')
+  cachedAuth = getAuth(app)
+  return cachedAuth
 }
