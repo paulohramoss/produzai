@@ -28,6 +28,7 @@ import { ExerciseEditor } from '../components/ExerciseEditor'
 import { TrainingLoadCard } from '../components/TrainingLoadCard'
 import { StrengthPanel } from '../components/StrengthPanel'
 import { WeekPlanCard } from '../components/WeekPlanCard'
+import { StravaActivities } from '../components/StravaActivities'
 import { TrainingJournal } from '../components/TrainingJournal'
 import { workoutVolume, hasStrengthData, type Exercise } from '../../lib/strength'
 
@@ -424,6 +425,8 @@ export function Treino({ setPage }: Props) {
           </div>
         </Card>
       )}
+
+      <StravaActivities />
 
       <TrainingJournal />
 

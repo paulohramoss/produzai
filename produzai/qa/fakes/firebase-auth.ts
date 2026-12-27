@@ -53,7 +53,11 @@ function makeUser(email: string, displayName: string | null = null): User {
 }
 
 export const auth = {
-  get currentUser() { return current },
+  /** Só há token quando o cenário pede (`qa_id_token`): sem ele o app não tenta chamar /api. */
+  get currentUser() {
+    const token = localStorage.getItem('qa_id_token')
+    return current && token ? { ...current, getIdToken: async () => token } : current
+  },
 }
 
 export function getAuth() { return auth }

@@ -1,3 +1,4 @@
+import type { GarminDay } from './garmin'
 import { doc, getDoc, setDoc, deleteDoc, collection, getDocs } from 'firebase/firestore'
 import { db } from './firebase'
 import type { ManualWorkout } from '../store/useWorkoutStore'
@@ -121,9 +122,44 @@ export async function getWorkouts(): Promise<ManualWorkout[] | null> {
   } catch (e) { logDbError('getWorkouts', e); return null }
 }
 
+/** Distingue "nunca registrou treino" de "a leitura falhou" — `getWorkouts` devolve null nos dois. */
+export async function hasNoWorkoutsDoc(): Promise<boolean> {
+  if (!currentUid) return false
+  try { return !(await getDoc(dataRef('workouts'))).exists() } catch { return false }
+}
+
 export async function saveWorkouts(workouts: ManualWorkout[]) {
   if (!currentUid) return
   fireWrite(setDoc(dataRef('workouts'), { items: workouts }), 'saveWorkouts')
+}
+
+// ── Garmin ───────────────────────────────────────────────────────────────────
+
+/** Métricas do relógio por dia. Quem grava é o servidor (api/garmin). */
+export async function getGarminDays(): Promise<Record<string, GarminDay>> {
+  if (!currentUid) return {}
+  try {
+    const snap = await getDoc(dataRef('garmin'))
+    return snap.exists() ? ((snap.data().days as Record<string, GarminDay>) ?? {}) : {}
+  } catch (e) { logDbError('getGarminDays', e); return {} }
+}
+
+/** Atividades que o usuário apagou no app e não devem voltar do relógio. */
+export async function getIgnoredGarmin(): Promise<string[]> {
+  if (!currentUid) return []
+  const snap = await getDoc(dataRef('garminIgnored'))   // sem catch: falha adia a importação
+  return snap.exists() ? ((snap.data().ids as string[]) ?? []) : []
+}
+
+const GARMIN_IGNORED_MAX = 300
+
+export async function ignoreGarminActivity(id: string): Promise<void> {
+  if (!currentUid) return
+  try {
+    const ids = await getIgnoredGarmin()
+    if (ids.includes(id)) return
+    fireWrite(setDoc(dataRef('garminIgnored'), { ids: [...ids, id].slice(-GARMIN_IGNORED_MAX) }), 'ignoreGarminActivity')
+  } catch (e) { logDbError('ignoreGarminActivity', e) }
 }
 
 // ── Diet ─────────────────────────────────────────────────────────────────────
@@ -927,7 +963,7 @@ export async function deleteAllUserData(uid: string): Promise<void> {
     'profile', 'workouts', 'diet', 'projects', 'books',
     'habitDefs', 'progress', 'hydration', 'weeklyReviews', 'pushSubscription', 'friends',
     'coachConversations', 'weightLog', 'weekPlan', 'reminderPrefs', 'cycle', 'journalInsights',
-    'club',
+    'club', 'garmin', 'garminIgnored',
   ]
 
   // O resumo do treinador vive fora de users/{uid} e ficaria público para sempre

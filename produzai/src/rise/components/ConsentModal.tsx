@@ -348,6 +348,19 @@ export function PrivacyPolicyText() {
           você ligar o acompanhamento no Perfil, e apagadas ao desligá-lo
         </li>
         <li>
+          <strong style={{ color: C.text }}>Relógio Garmin (opcional):</strong>{' '}
+          sono, frequência cardíaca, variabilidade (HRV), estresse, energia,
+          passos, VO₂ máx e atividades — lidos apenas se você vincular a conta
+          no Perfil. A chave de acesso fica cifrada no servidor; desvincular
+          apaga a chave e as métricas
+        </li>
+        <li>
+          <strong style={{ color: C.text }}>Strava (opcional):</strong>{' '}
+          suas atividades recentes, lidas do Strava só para mostrar a você. Não
+          são gravadas, não vão para o Coach de IA nem aparecem para outras
+          pessoas. Guardamos apenas a autorização, cifrada, até você desconectar
+        </li>
+        <li>
           <strong style={{ color: C.text }}>Comportamentais:</strong> hábitos
           diários, metas de foco, humor e energia (escala 1-5), anotações de
           gratidão e reflexão

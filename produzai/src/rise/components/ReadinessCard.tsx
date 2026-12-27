@@ -18,6 +18,8 @@ import {
   type ReadinessResult,
 } from '../../lib/readiness'
 import { toast } from '../../lib/toast'
+import { useGarminStore } from '../../store/useGarminStore'
+import { readinessFromGarmin } from '../../lib/garmin'
 
 /** Quantos dias olhamos para trás para montar a base da FC de repouso. */
 const HISTORY_DAYS = 21
@@ -69,6 +71,7 @@ interface Props {
 export function ReadinessCard({ entry, onSaved }: Props) {
   const user = useAuthStore(s => s.user)
   const { isMobile } = useContext(LayoutContext)
+  const garminToday = useGarminStore(s => s.days[todayKey()])
 
   const [history, setHistory] = useState<ReadinessEntry[]>([])
   const [editing, setEditing] = useState(false)
@@ -98,7 +101,12 @@ export function ReadinessCard({ entry, onSaved }: Props) {
   }, [user])
 
   function openEditor() {
-    const base = entry ?? defaultReadinessDraft(history[history.length - 1] ?? null)
+    // O que o relógio mediu esta noite vale mais que repetir o último check-in.
+    // Dor e disposição continuam sendo só da pessoa.
+    const base = entry ?? {
+      ...defaultReadinessDraft(history[history.length - 1] ?? null),
+      ...readinessFromGarmin(garminToday, SLEEP_OPTIONS),
+    }
     setDraft({
       sleepHours: base.sleepHours,
       sleepQuality: base.sleepQuality,
@@ -164,6 +172,12 @@ export function ReadinessCard({ entry, onSaved }: Props) {
             style={{ background: 'none', border: 'none', color: C.muted, fontSize: T.text['2xl'], cursor: 'pointer', lineHeight: 1, padding: 0 }}
           >×</button>
         </div>
+
+        {!entry && garminToday?.sleepMin && (
+          <div style={{ fontSize: T.text.sm, color: C.muted2, marginBottom: 14 }}>
+            ⌚ Sono e FC de repouso preenchidos pelo Garmin. Ajuste se não bater.
+          </div>
+        )}
 
         {/* Sono */}
         <div style={{ marginBottom: 16 }}>

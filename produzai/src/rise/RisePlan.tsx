@@ -19,6 +19,7 @@ const Coach      = lazy(() => import("./pages/Coach").then(m      => ({ default:
 const Galeria    = lazy(() => import("./pages/Galeria").then(m    => ({ default: m.Galeria })));
 const Perfil     = lazy(() => import("./pages/Perfil").then(m     => ({ default: m.Perfil })));
 const Insights   = lazy(() => import("./pages/Insights").then(m   => ({ default: m.Insights })));
+const Corpo      = lazy(() => import("./pages/Corpo").then(m      => ({ default: m.Corpo })));
 const Onboarding = lazy(() => import("./pages/Onboarding").then(m => ({ default: m.Onboarding })));
 import { Avatar }       from "./primitives";
 import { PageSkeleton } from "./components/PageSkeleton";
@@ -28,11 +29,14 @@ import { Paywall }      from "./components/Paywall";
 import { Toaster }      from "./components/Toaster";
 import { useAuthStore } from "../store/useAuthStore";
 import { useBillingStore } from "../store/useBillingStore";
+import { useWorkoutStore } from "../store/useWorkoutStore";
+import { useGarminStore } from "../store/useGarminStore";
+import { useStravaStore } from "../store/useStravaStore";
 import { LayoutContext } from "./LayoutContext";
 
 const RISE_IMPLEMENTED: Page[] = [
   "dashboard", "hoje", "historico", "treino", "dieta", "agenda",
-  "projetos", "mental", "biblioteca", "coach", "galeria", "perfil", "insights",
+  "projetos", "mental", "biblioteca", "coach", "galeria", "perfil", "insights", "corpo",
 ];
 
 // Barra inferior do celular — o laço diário, mais o "Mais".
@@ -142,6 +146,19 @@ export function RisePlan() {
   useEffect(() => {
     if (user) refreshBilling();
   }, [user, refreshBilling]);
+
+  // Relógio: ao entrar, sincroniza se a última vez já passou de uma hora. Espera
+  // os treinos da nuvem, senão a importação não teria com o que comparar.
+  const workoutsReady = useWorkoutStore(s => s.ready);
+  const billingActive = billing?.active ?? false;
+  useEffect(() => {
+    if (user && billingActive && workoutsReady) useGarminStore.getState().start();
+  }, [user, billingActive, workoutsReady]);
+
+  // Strava: conclui o vínculo se a pessoa está voltando da autorização.
+  useEffect(() => {
+    if (user && billingActive) useStravaStore.getState().start();
+  }, [user, billingActive]);
 
   if (!consentAccepted) {
     return (
@@ -458,6 +475,7 @@ export function RisePlan() {
             {page === "galeria"    && <Galeria     setPage={navigate} />}
             {page === "perfil"     && <Perfil      setPage={navigate} />}
             {page === "insights"   && <Insights    setPage={navigate} />}
+            {page === "corpo"      && <Corpo       setPage={navigate} />}
           </Suspense>
 
           {!RISE_IMPLEMENTED.includes(page) && (

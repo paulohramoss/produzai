@@ -15,6 +15,10 @@ import { PolicyOverlay } from '../components/ConsentModal'
 import { CorpoSection } from '../components/CorpoSection'
 import { CycleSettingsCard } from '../components/CycleSettingsCard'
 import { CoachShareCard } from '../components/CoachShareCard'
+import { StravaCard } from '../components/StravaCard'
+import { useStravaStore } from '../../store/useStravaStore'
+import { GarminCard } from '../components/GarminCard'
+import { useGarminStore } from '../../store/useGarminStore'
 import { SubscriptionCard } from '../components/SubscriptionCard'
 
 interface Props { setPage: (p: Page) => void }
@@ -43,6 +47,9 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 export function Perfil({ setPage }: Props) {
   const { isMobile } = useContext(LayoutContext)
   const { user, displayName: storedName, photoURL: storedPhoto, updateProfileData, changePassword, deleteAccount, logout } = useAuthStore()
+
+  const stravaAvailable = useStravaStore(s => s.available)
+  const garminAvailable = useGarminStore(s => s.available)
 
   const fileRef = useRef<HTMLInputElement>(null)
 
@@ -257,6 +264,19 @@ export function Perfil({ setPage }: Props) {
       <Section title="Ciclo menstrual">
         <CycleSettingsCard />
       </Section>
+
+      {/* ── Garmin — só para contas liberadas no servidor ─────────────────── */}
+      {garminAvailable && (
+        <Section title="Relógio Garmin">
+          <GarminCard setPage={setPage} />
+        </Section>
+      )}
+
+      {stravaAvailable && (
+        <Section title="Strava">
+          <StravaCard setPage={setPage} />
+        </Section>
+      )}
 
       {/* ── Link do treinador ─────────────────────────────────────────────── */}
       <Section title="Compartilhar com treinador">

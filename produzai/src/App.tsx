@@ -2,6 +2,7 @@ import { useState, useCallback, useEffect, lazy, Suspense } from 'react'
 import { Landing } from './rise/pages/Landing'
 import { Splash } from './Splash'
 import { captureAttribution } from './lib/attribution'
+import { captureStravaCallback } from './lib/stravaCallback'
 import { hasStoredSession, sessionFlag, probeFirebaseSession } from './lib/sessionHint'
 
 /**
@@ -21,6 +22,9 @@ const coachToken = new URLSearchParams(window.location.search).get('coach')
 /** De onde a pessoa veio. Gravado antes de qualquer render para não perder o
  *  parâmetro se ela navegar dentro da landing. */
 captureAttribution()
+
+/** Volta da autorização do Strava: guarda o código e o tira da barra de endereço. */
+captureStravaCallback()
 
 const maybeReturningUser = hasStoredSession()
 

@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react'
 import {
   LayoutDashboard, Sun, Dumbbell, Utensils, CalendarDays,
-  Target, Brain, BookOpen, TrendingUp, Bot, Images, History,
+  Target, Brain, BookOpen, TrendingUp, Bot, Images, History, Watch,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 
@@ -93,7 +93,7 @@ export const displayStyle: CSSProperties = {
 
 export type Page =
   | 'dashboard' | 'hoje' | 'historico' | 'treino' | 'dieta' | 'agenda'
-  | 'projetos' | 'mental' | 'biblioteca' | 'coach' | 'galeria' | 'perfil' | 'insights'
+  | 'projetos' | 'mental' | 'biblioteca' | 'coach' | 'galeria' | 'perfil' | 'insights' | 'corpo'
 
 export interface NavItem {
   id: Page
@@ -141,6 +141,7 @@ export const NAV_PRIMARY: NavItem[] = [
 export const NAV_MORE: NavGroup[] = [
   { label: 'ACOMPANHAR', items: [
     { id: 'historico', icon: History,      label: 'Histórico' },
+    { id: 'corpo',     icon: Watch,        label: 'Painel do atleta' },
     { id: 'insights',  icon: TrendingUp,   label: 'Insights' },
     { id: 'agenda',    icon: CalendarDays, label: 'Agenda' },
     { id: 'galeria',   icon: Images,       label: 'Galeria' },
