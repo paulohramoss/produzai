@@ -8,9 +8,9 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 
-import { patchForEvent } from './webhook.js'
-import { validDocument } from './subscription.js'
-import { paidUntil, isFreeAccess, PAID_STATUSES } from '../_entitlement.js'
+import { patchForEvent } from '../../api/billing/webhook.js'
+import { validDocument } from '../../api/billing/subscription.js'
+import { paidUntil, isFreeAccess, PAID_STATUSES } from '../../api/_entitlement.js'
 
 const DAY = 86400000
 

@@ -9,7 +9,7 @@
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "test": "node --test \"api/**/*.test.mjs\"",
+    "test": "node --test \"tests/**/*.test.mjs\"",
     "qa": "node qa/run.mjs",
     "qa:update": "node qa/deploy-update.mjs",
     "billing:free-access": "node scripts/free-access.mjs",

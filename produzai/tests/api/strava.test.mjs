@@ -1,9 +1,9 @@
 import { test, before } from 'node:test'
 import assert from 'node:assert/strict'
-import { canUseStrava, makeState, checkState, safeOrigin, grantsActivities, parseActivities } from './_lib.js'
-import { createHandler } from './index.js'
-import { fakeStrava, RUN } from './_fixtures.mjs'
-import { memoryDb } from '../garmin/_fixtures.mjs'
+import { canUseStrava, makeState, checkState, safeOrigin, grantsActivities, parseActivities } from '../../api/strava/_lib.js'
+import { createHandler } from '../../api/strava/index.js'
+import { fakeStrava, RUN } from '../../api/strava/_fixtures.mjs'
+import { memoryDb } from '../../api/garmin/_fixtures.mjs'
 
 const KEY = Buffer.from('ab'.repeat(32), 'hex')
 

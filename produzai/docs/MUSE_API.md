@@ -10,7 +10,7 @@ passando por cima das regras do Firestore (usa `firebase-admin`).
 > feito pelo Muse.
 
 Código: `api/muse/index.js` (handler) · `api/muse/_lib.js` (rotas, chave,
-validação) · `api/muse/muse.test.mjs` (testes, `npm test`).
+validação) · `tests/api/muse.test.mjs` (testes, `npm test`).
 
 ---
 

@@ -187,7 +187,7 @@ api/_asaas.js                      cliente HTTP do Asaas (a chave vive só aqui)
 api/_entitlement.js                "pode usar?" — a conta canônica
 api/billing/subscription.js        GET status · POST assinar · DELETE cancelar
 api/billing/webhook.js             o Asaas avisando que algo mudou
-api/billing/billing.test.mjs       testes sem rede (npm test)
+tests/api/billing.test.mjs       testes sem rede (npm test)
 scripts/free-access.mjs            marca as contas internas
 
 src/lib/billing.ts                 ponte do app para os endpoints

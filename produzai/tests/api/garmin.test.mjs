@@ -3,10 +3,10 @@ import assert from 'node:assert/strict'
 import {
   canUseGarmin, looksLikeApiKey, resolveToday, daysToFetch,
   parseSleep, parseStress, parseBodyBattery, parseActivities, activityType, mergeDays,
-} from './_lib.js'
-import { encryptionKey, seal, unseal } from '../_crypto.js'
-import { createHandler } from './index.js'
-import { GOOD_KEY, fakeGarmin, memoryDb } from './_fixtures.mjs'
+} from '../../api/garmin/_lib.js'
+import { encryptionKey, seal, unseal } from '../../api/_crypto.js'
+import { createHandler } from '../../api/garmin/index.js'
+import { GOOD_KEY, fakeGarmin, memoryDb } from '../../api/garmin/_fixtures.mjs'
 
 const TODAY = new Date().toISOString().slice(0, 10)
 const HEX = 'ab'.repeat(32)

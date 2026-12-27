@@ -20,7 +20,7 @@ As atividades são buscadas ao vivo e **não são gravadas**. É consequência d
 ## Configurar
 
 1. Em <https://www.strava.com/settings/api>, "Domínio de retorno de chamada de
-   autorização" = domínio publicado, sem `https://`. `localhost` já é aceito.
+   autorização" = domínio publicado, sem `https://` (hoje, `productester.vercel.app`). `localhost` já é aceito.
 2. Na Vercel: `STRAVA_CLIENT_ID`, `STRAVA_CLIENT_SECRET`, `STRAVA_ALLOWED_EMAILS`
    e `INTEGRATIONS_ENC_KEY` (a mesma do Garmin). Ver `.env.example`.
 3. `firebase deploy --only firestore:rules` e novo deploy.
@@ -33,3 +33,5 @@ As atividades são buscadas ao vivo e **não são gravadas**. É consequência d
 - 200 leituras a cada 15 min e 2.000 por dia, somando todos os usuários.
 - A partir de 04/01/2027 há uma URL nova, `https://api-v3.strava.com`. Troque em
   `api/strava/_client.js` quando ela estiver no ar.
+- A Vercel (plano Hobby) aceita 12 funções por publicação e conta todo arquivo de
+  `api/` sem `_` no nome, inclusive `.mjs`. Por isso os testes ficam em `tests/api`.

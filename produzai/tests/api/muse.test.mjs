@@ -9,8 +9,8 @@ import assert from 'node:assert/strict'
 import {
   configuredKeys, checkApiKey, keyFingerprint, route, parseRange, monthsInRange,
   validateDocWrite, validateDayWrite, READABLE_DOCS, WRITABLE_DOCS,
-} from './_lib.js'
-import { toUserRecord } from '../_admin.js'
+} from '../../api/muse/_lib.js'
+import { toUserRecord } from '../../api/_admin.js'
 
 const KEY = 'k'.repeat(40)
 const KEY2 = 'z'.repeat(48)

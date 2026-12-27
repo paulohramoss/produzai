@@ -8,7 +8,7 @@
 
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { confirmChallengeDays } from './sync.js'
+import { confirmChallengeDays } from '../../api/challenge/sync.js'
 
 /** Dia N de setembro de 2026 — a janela declarada em challenge.json. */
 const dia = n => `2026-09-${String(n).padStart(2, '0')}`
