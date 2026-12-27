@@ -14,10 +14,14 @@ import { hasStoredSession, sessionFlag, probeFirebaseSession } from './lib/sessi
  * fica estática porque é ELA que precisa aparecer rápido.
  */
 const AuthGate    = lazy(() => import('./AuthGate'))
+const Privacidade = lazy(() => import('./rise/pages/Privacidade'))
 const TrainerView = lazy(() => import('./rise/pages/TrainerView').then(m => ({ default: m.TrainerView })))
 
 /** Token do link do treinador, lido uma vez — a rota não muda durante a sessão. */
 const coachToken = new URLSearchParams(window.location.search).get('coach')
+
+/** Endereço público da política, sem login. */
+const isPrivacyPage = /^\/privacidade\/?$/.test(window.location.pathname)
 
 /** De onde a pessoa veio. Gravado antes de qualquer render para não perder o
  *  parâmetro se ela navegar dentro da landing. */
@@ -63,6 +67,10 @@ export default function App() {
         <TrainerView token={coachToken} />
       </Suspense>
     )
+  }
+
+  if (isPrivacyPage) {
+    return <Suspense fallback={<Splash />}><Privacidade /></Suspense>
   }
 
   if (view === 'landing') {
