@@ -1,12 +1,14 @@
-// Strava sem rede e sem banco: quem pode, o `state` do OAuth e a conversão das
+// Strava sem rede e sem banco: vagas, o `state` do OAuth e a conversão das
 // atividades. As restrições de uso dos dados estão em docs/STRAVA.md.
 
 import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto'
 
-export function canUseStrava(user, env = process.env) {
-  const allowed = String(env.STRAVA_ALLOWED_EMAILS || '').split(',').map(s => s.trim().toLowerCase()).filter(Boolean)
-  const email = String(user?.email || '').toLowerCase()
-  return allowed.includes('*') || !!(email && allowed.includes(email))
+/** Quantos atletas o Strava deixa conectar ao app ("Número de atletas que podem
+ *  se conectar", em strava.com/settings/api). Quem manda é o Strava; saber aqui
+ *  evita mandar a pessoa até lá para ouvir um não. */
+export function maxAthletes(raw = process.env.STRAVA_MAX_ATHLETES) {
+  const n = Number(raw)
+  return Number.isInteger(n) && n > 0 ? n : 10
 }
 
 // ── state ────────────────────────────────────────────────────────────────────

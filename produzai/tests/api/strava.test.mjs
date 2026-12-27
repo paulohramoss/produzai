@@ -1,6 +1,6 @@
 import { test, before } from 'node:test'
 import assert from 'node:assert/strict'
-import { canUseStrava, makeState, checkState, safeOrigin, grantsActivities, parseActivities } from '../../api/strava/_lib.js'
+import { maxAthletes, makeState, checkState, safeOrigin, grantsActivities, parseActivities } from '../../api/strava/_lib.js'
 import { createHandler } from '../../api/strava/index.js'
 import { fakeStrava, RUN } from '../../api/strava/_fixtures.mjs'
 import { memoryDb } from '../../api/garmin/_fixtures.mjs'
@@ -8,7 +8,7 @@ import { memoryDb } from '../../api/garmin/_fixtures.mjs'
 const KEY = Buffer.from('ab'.repeat(32), 'hex')
 
 before(() => Object.assign(process.env, {
-  INTEGRATIONS_ENC_KEY: 'ab'.repeat(32), STRAVA_CLIENT_ID: '1', STRAVA_CLIENT_SECRET: 'segredo-de-teste', STRAVA_ALLOWED_EMAILS: 'dono@teste.dev',
+  INTEGRATIONS_ENC_KEY: 'ab'.repeat(32), STRAVA_CLIENT_ID: '1', STRAVA_CLIENT_SECRET: 'segredo-de-teste',
 }))
 
 function setup({ user = { localId: 'u1', email: 'dono@teste.dev' }, active = true, strava = {}, db = memoryDb() } = {}) {
@@ -30,10 +30,21 @@ function setup({ user = { localId: 'u1', email: 'dono@teste.dev' }, active = tru
   return { call, link, db, ...fake }
 }
 
-test('só quem está na lista; * libera todos; vazio, ninguém', () => {
-  assert.equal(canUseStrava({ email: 'a@b.c' }, {}), false)
-  assert.equal(canUseStrava({ email: 'A@b.c' }, { STRAVA_ALLOWED_EMAILS: 'a@b.c' }), true)
-  assert.equal(canUseStrava({ email: 'x@y.z' }, { STRAVA_ALLOWED_EMAILS: '*' }), true)
+test('vagas: 10 por padrão, ajustável, e valor inválido não abre nem fecha tudo', () => {
+  assert.equal(maxAthletes(undefined), 10)
+  assert.equal(maxAthletes('50'), 50)
+  for (const bad of ['', '0', '-1', 'abc']) assert.equal(maxAthletes(bad), 10)
+})
+
+test('qualquer assinante conecta; sem vaga explica, e quem já está dentro reconecta', async () => {
+  const db = memoryDb()
+  for (let i = 0; i < 9; i++) await db.doc(`stravaLinks/outro${i}`).set({})
+  const tenth = setup({ user: { localId: 'u10', email: 'atleta@teste.dev' }, db })
+  assert.equal((await tenth.link()).body.linked, true)
+  const late = await setup({ user: { localId: 'u11', email: 'z@teste.dev' }, db }).call('start')
+  assert.equal(late.status, 409)
+  assert.equal(late.body.reason, 'full')
+  assert.equal((await tenth.call('start')).status, 200)
 })
 
 test('state vale só para a conta que pediu, por 10 minutos, sem adulteração', () => {
@@ -118,7 +129,7 @@ test('recusa do app (assinatura ou limite de atletas) e limite de consultas não
   state.fail = 403
   const r = await call('activities')
   assert.equal(r.status, 403)
-  assert.match(r.body.error, /assinatura/)
+  assert.equal(r.body.reason, 'refused')
   state.fail = 429
   assert.equal((await call('activities')).status, 429)
   assert.equal(db.store.size, 1)
@@ -136,12 +147,9 @@ test('desconectar revoga no Strava, e apaga aqui mesmo com ele fora do ar', asyn
   assert.equal(b.db.store.size, 0)
 })
 
-test('sem login 401, sem assinatura 402, fora da lista 403, sem configuração 503', async () => {
+test('sem login 401, sem assinatura 402, sem configuração 503', async () => {
   assert.equal((await setup({ user: null }).call('status')).status, 401)
   assert.equal((await setup({ active: false }).call('start')).status, 402)
-  const out = setup({ user: { localId: 'x', email: 'x@y.z' } })
-  assert.equal((await out.call('status')).body.available, false)
-  assert.equal((await out.call('start')).status, 403)
   delete process.env.STRAVA_CLIENT_SECRET
   try { assert.equal((await setup().call('start')).status, 503) } finally { process.env.STRAVA_CLIENT_SECRET = 'segredo-de-teste' }
 })

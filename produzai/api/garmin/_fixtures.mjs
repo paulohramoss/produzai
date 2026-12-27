@@ -14,6 +14,9 @@ export function memoryDb(store = new Map()) {
       async set(data, opts) { store.set(path, structuredClone(opts?.merge ? { ...store.get(path), ...data } : data)) },
       async delete() { store.delete(path) },
     }),
+    collection: name => ({
+      count: () => ({ async get() { return { data: () => ({ count: [...store.keys()].filter(k => k.startsWith(`${name}/`)).length }) } } }),
+    }),
   }
 }
 

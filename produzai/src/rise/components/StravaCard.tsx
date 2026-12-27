@@ -25,7 +25,7 @@ export function StravaCard({ setPage }: { setPage: (p: Page) => void }) {
       <div style={{ fontSize: T.text.base, color: C.muted2, lineHeight: 1.65, marginBottom: 14 }}>
         {linked
           ? 'Conectado. Suas atividades recentes aparecem na página Treino.'
-          : 'Veja suas atividades do Strava na página Treino. Só você as vê: elas não são gravadas aqui, não entram no Coach nem no link do treinador.'}
+          : 'Veja suas atividades do Strava na página Treino. Só você as vê: elas não são gravadas aqui, não entram no Coach nem no link do treinador. Usa Garmin? Ligue o Garmin Connect ao Strava e os treinos do relógio vêm junto.'}
       </div>
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
         {linked ? (

@@ -10,7 +10,7 @@ export default {
   name: 'Conectar o Strava e ver as atividades',
 
   async run({ browser, baseUrl, slug, track, check }) {
-    Object.assign(process.env, { INTEGRATIONS_ENC_KEY: 'ab'.repeat(32), STRAVA_CLIENT_ID: '1', STRAVA_CLIENT_SECRET: 'segredo-de-teste', STRAVA_ALLOWED_EMAILS: 'strava@qa.dev' })
+    Object.assign(process.env, { INTEGRATIONS_ENC_KEY: 'ab'.repeat(32), STRAVA_CLIENT_ID: '1', STRAVA_CLIENT_SECRET: 'segredo-de-teste' })
     const strava = fakeStrava({ activities: [RUN, { ...RUN, id: 2, id_str: '2', name: 'Pedal leve', sport_type: 'Ride', distance: 30500 }] })
     const serverDb = memoryDb()
     const user = seededUser({ email: 'strava@qa.dev', name: 'Atleta QA' })

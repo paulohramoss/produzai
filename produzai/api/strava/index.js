@@ -10,7 +10,7 @@ import { rateLimit } from '../ai/_rateLimit.js'
 import { getEntitlement } from '../_entitlement.js'
 import { getAdminDb } from '../_admin.js'
 import { encryptionKey, seal, unseal } from '../_crypto.js'
-import { canUseStrava, makeState, checkState, safeOrigin, grantsActivities, parseActivities, SCOPE } from './_lib.js'
+import { maxAthletes, makeState, checkState, safeOrigin, grantsActivities, parseActivities, SCOPE } from './_lib.js'
 import { authorizeUrl, exchangeCode, refreshTokens, revoke, listActivities, StravaError } from './_client.js'
 
 export const config = { maxDuration: 30 }
@@ -22,7 +22,7 @@ const REFRESH_MARGIN_MS = 10 * 60_000
 
 const MESSAGES = {
   revoked:        [409, 'O Strava não reconhece mais a autorização. Conecte de novo.'],
-  refused:        [403, 'O Strava recusou o acesso do aplicativo. Confira a assinatura e o limite de atletas em strava.com/settings/api.'],
+  refused:        [403, 'O Strava não liberou a conexão agora. Tente mais tarde; se continuar, fale com o suporte.'],
   'rate-limited': [429, 'Limite de consultas do Strava atingido. Tente daqui a 15 minutos.'],
   unavailable:    [502, 'O Strava não respondeu. Tente de novo em alguns minutos.'],
 }
@@ -44,13 +44,6 @@ export function createHandler({
     const body = req.body ?? {}
     const { action } = body
     if (!Object.hasOwn(LIMITS, action ?? '')) return res.status(400).json({ error: 'Ação inválida' })
-
-    // Desconectar vale sempre, inclusive para quem perdeu o acesso ao recurso.
-    if (action !== 'disconnect' && !canUseStrava(user)) {
-      return action === 'status'
-        ? res.json({ available: false, linked: false })
-        : res.status(403).json({ error: 'Strava não liberado para esta conta.', reason: 'not-allowed' })
-    }
 
     const rl = await limit(`strava-${action}:${uid}`, { limit: LIMITS[action], windowMs: HOUR })
     if (!rl.allowed) return res.status(429).json({ error: 'Muitas tentativas. Aguarde um pouco.', reason: 'rate-limited' })
@@ -105,7 +98,7 @@ export function createHandler({
           revoked = false
         }
         await ref.delete()
-        return res.json({ available: canUseStrava(user), linked: false, revoked })
+        return res.json({ available: true, linked: false, revoked })
       }
 
       const ent = await entitlement(user)
@@ -114,6 +107,12 @@ export function createHandler({
       if (action === 'start') {
         const origin = safeOrigin(req.headers?.origin)
         if (!origin) return res.status(400).json({ error: 'Origem inválida.', reason: 'bad-origin' })
+        // Reconectar não ocupa vaga nova.
+        const [mine, used] = await Promise.all([ref.get(), db.collection('stravaLinks').count().get()])
+        if (!mine.exists && used.data().count >= maxAthletes()) {
+          console.warn('[strava] vagas esgotadas:', used.data().count)
+          return res.status(409).json({ error: 'As vagas do Strava estão esgotadas no momento. Estamos pedindo mais ao Strava; tente de novo em alguns dias.', reason: 'full' })
+        }
         return res.json({ url: authorizeUrl({ clientId: app.clientId, origin, state: makeState(uid, key), scope: SCOPE }) })
       }
 
