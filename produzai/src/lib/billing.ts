@@ -35,6 +35,17 @@ const OFFLINE: BillingView = {
   priceBRL: DEFAULT_PRICE_BRL,
 }
 
+/** Sinal ligado só por qa/fakes/firebase-app.ts — nunca existe em produção. */
+declare global {
+  interface Window { __qaFirebaseFakes?: boolean }
+}
+
+const QA_ACTIVE: BillingView = {
+  active: true, reason: 'paid', status: 'active', activeUntil: null,
+  hasSubscription: true, freeAccess: false, canceledAt: null,
+  priceBRL: DEFAULT_PRICE_BRL,
+}
+
 async function authHeader(): Promise<Record<string, string> | null> {
   try {
     const token = await auth.currentUser?.getIdToken()
@@ -65,6 +76,10 @@ function toView(data: Record<string, unknown>): BillingView {
  * liberado — e é justamente o erro que dá para provocar de fora.
  */
 export async function fetchBilling(): Promise<BillingView> {
+  // QA roda o app de verdade sem subir `/api/*` (ver qa/README.md). Sem isto
+  // todo cenário cairia no paywall antes de chegar na tela que quer testar.
+  if (typeof window !== 'undefined' && window.__qaFirebaseFakes) return { ...QA_ACTIVE }
+
   const headers = await authHeader()
   if (!headers) return { ...OFFLINE, reason: 'unauthenticated' }
 
